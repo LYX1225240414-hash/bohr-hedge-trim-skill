@@ -1,0 +1,37 @@
+{
+  "ok": true,
+  "issues": [],
+  "checks": {
+    "boundary_kept": [
+      4,
+      4
+    ],
+    "facts_kept": [
+      3,
+      3
+    ],
+    "numbers_preserved": [
+      9,
+      9
+    ],
+    "numbers_sourced": [
+      9,
+      9
+    ],
+    "negative_kept": [
+      1,
+      1
+    ],
+    "redundancy_delta": [
+      0,
+      2
+    ]
+  },
+  "draft_chars": 439,
+  "revised_chars": 302,
+  "redundant_before": 2,
+  "redundant_after": 0,
+  "paragraphs_before": 4,
+  "paragraphs_after": 4,
+  "changed": true
+}
