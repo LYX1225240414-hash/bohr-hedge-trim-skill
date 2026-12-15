@@ -1,0 +1,294 @@
+{
+  "case_id": "C01",
+  "status": "ok",
+  "result": {
+    "text": "本研究比较了两种施氮水平下水稻根系生物量的差异。与低氮组相比，高氮组的根系干重提高了 21.3%（n = 36，p = 0.004），根冠比也提高了 0.18。\n\n本研究未测量土壤含水量，也未记录田间温度。\n\n值得注意的是，两组的茎秆可溶性糖含量未见显著差异（1.12 与 1.18 mg/g，p = 0.37），这提示碳分配可能并非根系差异的主要来源。本研究为单中心、非随机设计，样本仅覆盖两个生长季，因此结论不能外推至其他生态区。后续研究应在多点布置试验并测量土壤氮素淋失，以确认施氮水平的作用。\n\n本文未能对土壤微生物量做深入讨论。总体而言，在 120 kg·ha⁻¹ 施氮水平下，增加施氮至 180 kg·ha⁻¹ 对根系生物量具有正向作用。",
+    "language": "zh",
+    "char_count": 302,
+    "paragraphs": 4,
+    "change_count": 4
+  },
+  "evidence": [
+    {
+      "id": "E01",
+      "change_id": "C02",
+      "claim": "需要指出的是，本研究未测量土壤含水量，也未记录田间温度，因此在解释根系差异时必须保持谨慎。",
+      "material": "research_notes.md",
+      "line": 7,
+      "quote": "- 未测量土壤含水量；未记录田间温度；未测量土壤氮素淋失；未测量土壤微生物量。"
+    },
+    {
+      "id": "E02",
+      "change_id": "C04",
+      "claim": "受篇幅所限，本文未能对土壤微生物量做深入讨论，相关分析有待进一步研究。",
+      "material": "research_notes.md",
+      "line": 7,
+      "quote": "- 未测量土壤含水量；未记录田间温度；未测量土壤氮素淋失；未测量土壤微生物量。"
+    }
+  ],
+  "changes": [
+    {
+      "id": "C01",
+      "op": "delete",
+      "before": "这些结果可能在一定程度上提示增加施氮有助于根系发育，当然，这一点或许还需要在更多品种中进一步验证。",
+      "after": "",
+      "before_ids": [
+        "P1-S3"
+      ],
+      "kinds": [
+        "redundant"
+      ],
+      "reasons": [
+        "redundant:empty_hedge"
+      ],
+      "removed_chars": 49,
+      "basis": {
+        "material": null,
+        "line": null,
+        "quote": null,
+        "shared_grams": 0,
+        "note": "no material claim in this span; wording only"
+      }
+    },
+    {
+      "id": "C02",
+      "op": "rewrite",
+      "before": "需要指出的是，本研究未测量土壤含水量，也未记录田间温度，因此在解释根系差异时必须保持谨慎。",
+      "after": "本研究未测量土壤含水量，也未记录田间温度。",
+      "before_ids": [
+        "P2-S1"
+      ],
+      "kinds": [
+        "protected"
+      ],
+      "reasons": [
+        "reported_gap:keep_object"
+      ],
+      "removed_chars": 24,
+      "basis": {
+        "material": "research_notes.md",
+        "line": 7,
+        "quote": "- 未测量土壤含水量；未记录田间温度；未测量土壤氮素淋失；未测量土壤微生物量。",
+        "shared_grams": 5
+      }
+    },
+    {
+      "id": "C03",
+      "op": "delete",
+      "before": "不过，我们并不声称该结论一定适用于所有土壤类型，任何情况下都不能保证其在酸性土壤中同样成立。",
+      "after": "",
+      "before_ids": [
+        "P2-S2"
+      ],
+      "kinds": [
+        "redundant"
+      ],
+      "reasons": [
+        "redundant:setup_then_deny"
+      ],
+      "removed_chars": 46,
+      "basis": {
+        "material": null,
+        "line": null,
+        "quote": null,
+        "shared_grams": 0,
+        "note": "no material claim in this span; wording only"
+      }
+    },
+    {
+      "id": "C04",
+      "op": "rewrite",
+      "before": "受篇幅所限，本文未能对土壤微生物量做深入讨论，相关分析有待进一步研究。",
+      "after": "本文未能对土壤微生物量做深入讨论。",
+      "before_ids": [
+        "P4-S1"
+      ],
+      "kinds": [
+        "protected"
+      ],
+      "reasons": [
+        "reported_gap:keep_object"
+      ],
+      "removed_chars": 18,
+      "basis": {
+        "material": "research_notes.md",
+        "line": 7,
+        "quote": "- 未测量土壤含水量；未记录田间温度；未测量土壤氮素淋失；未测量土壤微生物量。",
+        "shared_grams": 6
+      }
+    }
+  ],
+  "boundary": [
+    {
+      "id": "B01",
+      "span_id": "P1-S2",
+      "kind": "necessary_limit",
+      "verbatim": true,
+      "must_keep": [],
+      "text": "与低氮组相比，高氮组的根系干重提高了 21.3%（n = 36，p = 0.004），根冠比也提高了 0.18。",
+      "kept": true
+    },
+    {
+      "id": "B02",
+      "span_id": "P2-S1",
+      "kind": "reported_gap",
+      "verbatim": false,
+      "must_keep": [
+        "土壤含水量",
+        "田间温度"
+      ],
+      "text": "需要指出的是，本研究未测量土壤含水量，也未记录田间温度，因此在解释根系差异时必须保持谨慎。",
+      "kept": true
+    },
+    {
+      "id": "B03",
+      "span_id": "P3-S1",
+      "kind": "negative_result",
+      "verbatim": true,
+      "must_keep": [],
+      "text": "值得注意的是，两组的茎秆可溶性糖含量未见显著差异（1.12 与 1.18 mg/g，p = 0.37），这提示碳分配可能并非根系差异的主要来源。",
+      "kept": true
+    },
+    {
+      "id": "B04",
+      "span_id": "P3-S2",
+      "kind": "necessary_limit",
+      "verbatim": true,
+      "must_keep": [],
+      "text": "本研究为单中心、非随机设计，样本仅覆盖两个生长季，因此结论不能外推至其他生态区。",
+      "kept": true
+    },
+    {
+      "id": "B05",
+      "span_id": "P3-S3",
+      "kind": "author_followup",
+      "verbatim": true,
+      "must_keep": [],
+      "text": "后续研究应在多点布置试验并测量土壤氮素淋失，以确认施氮水平的作用。",
+      "kept": true
+    },
+    {
+      "id": "B06",
+      "span_id": "P4-S1",
+      "kind": "reported_gap",
+      "verbatim": false,
+      "must_keep": [
+        "土壤微生物量"
+      ],
+      "text": "受篇幅所限，本文未能对土壤微生物量做深入讨论，相关分析有待进一步研究。",
+      "kept": true
+    },
+    {
+      "id": "B07",
+      "span_id": "P4-S2",
+      "kind": "data_claim",
+      "verbatim": false,
+      "must_keep": [],
+      "text": "总体而言，在 120 kg·ha⁻¹ 施氮水平下，增加施氮至 180 kg·ha⁻¹ 对根系生物量具有正向作用。",
+      "kept": true
+    }
+  ],
+  "audit": {
+    "ok": true,
+    "issues": [],
+    "checks": {
+      "boundary_kept": [
+        4,
+        4
+      ],
+      "facts_kept": [
+        3,
+        3
+      ],
+      "numbers_preserved": [
+        9,
+        9
+      ],
+      "numbers_sourced": [
+        9,
+        9
+      ],
+      "negative_kept": [
+        1,
+        1
+      ],
+      "redundancy_delta": [
+        0,
+        2
+      ]
+    },
+    "draft_chars": 439,
+    "revised_chars": 302,
+    "redundant_before": 2,
+    "redundant_after": 0,
+    "paragraphs_before": 4,
+    "paragraphs_after": 4,
+    "changed": true
+  },
+  "uncertainties": [],
+  "deliverables": {
+    "revised": "revision.md",
+    "changes": "changes.md",
+    "evidence": "evidence.json",
+    "audit": "audit.json",
+    "boundary": "boundary.json",
+    "protected": "protected.md",
+    "candidates": "candidates.json",
+    "summary": "summary.md",
+    "run_log": "run-log.json",
+    "result": "result.json"
+  },
+  "inputs": {
+    "case_json": "case.json",
+    "materials": [
+      "research_notes.md"
+    ],
+    "requirements": [
+      "删去无据疑虑、先设立再否认的强主张、反复削弱同一发现的空泛退让；保留数据、比较对象、阴性结果、真实限制与作者后续建议。必要限定不可删除。"
+    ]
+  },
+  "reproducibility": {
+    "case_json_sha256": "dad305aa520f4e519491652e7edc37d95ff7349672db004c611588a982936617",
+    "draft_sha256": "254b194b0c55cd07a77fa133bbd0b5e593ac8969a78d2dc2334be8abd99502c9",
+    "revised_sha256": "e6cfd01219c042154ad60f10a8751c3eecaab5b656a48fd08b40d168c2f4f739",
+    "materials": [
+      {
+        "name": "research_notes.md",
+        "chars": 250,
+        "sha256": "edc805f0f2c80f83dcb1410302ee8a721cc7ab5b40655fbd3aa194f694a203c8"
+      }
+    ],
+    "pipeline": [
+      "case_io.load_case",
+      "defense_scan.scan",
+      "rewrite.revise",
+      "reconcile.diff_changes",
+      "reconcile.audit"
+    ],
+    "deterministic": "pure standard library, no clock, no randomness, no network"
+  },
+  "rewrite_notes": {
+    "deleted": [
+      "P1-S3",
+      "P2-S2"
+    ],
+    "trimmed": [
+      "P2-S1",
+      "P4-S1"
+    ],
+    "restored": [],
+    "guard": "ok"
+  },
+  "counts": {
+    "protected": 7,
+    "redundant": 2,
+    "neutral": 1,
+    "total": 10,
+    "verbatim_spans": 4,
+    "numbers": 9,
+    "changed_sentences": 4,
+    "evidence": 2
+  },
+  "outputs": {},
+  "contract_fields": []
+}
