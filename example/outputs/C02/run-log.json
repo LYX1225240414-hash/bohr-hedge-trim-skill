@@ -1,0 +1,98 @@
+{
+  "case_id": "C02",
+  "schema_version": "1.1",
+  "tool": "hedge-trimmer/1.1 (python stdlib only)",
+  "status": "ok",
+  "issue_code": null,
+  "issues": [],
+  "python": "3.13",
+  "network": false,
+  "clock": false,
+  "inputs": [
+    {
+      "path": "case.json",
+      "sha256": "e2c7e15b739f64c07b6fdd9793914ce449ab82b050267e31640a70e4b1a31aba"
+    },
+    {
+      "path": "materials/research_notes.md",
+      "sha256": "089f95afba46319d77dc3e067ee4c1eb0cb80fef87cafa1c450571408ed538ec"
+    }
+  ],
+  "steps": [
+    "load_case: 定位 case.json / 草稿 / 材料 / output_contract",
+    "scan: 逐句分类（protected / redundant / neutral）并抽取 must_keep",
+    "rewrite: 删除冗余句、裁剪缺口句道歉从句、长度护栏",
+    "diff: 句级改动记录 changes[] 与 evidence[]",
+    "audit: 六项计数与长度护栏",
+    "write: 10 件产物一次落盘"
+  ],
+  "rewrite_notes": {
+    "deleted": [
+      "P2-S1"
+    ],
+    "trimmed": [
+      "P2-S3",
+      "P3-S2",
+      "P4-S1"
+    ],
+    "restored": [],
+    "guard": "ok"
+  },
+  "counts": {
+    "protected": 8,
+    "redundant": 1,
+    "neutral": 0,
+    "total": 9,
+    "verbatim_spans": 3,
+    "numbers": 14,
+    "changed_sentences": 4,
+    "evidence": 3
+  },
+  "artifacts": [
+    {
+      "name": "audit.json",
+      "sha256": "743153be37fd99abaca9ca3c4de330f0cefd2862a9198c21d03d035627c4b33f",
+      "bytes": 508
+    },
+    {
+      "name": "boundary.json",
+      "sha256": "8fd8b540d12c158eda67e6fb872cb5fc0fbf1cffdf8c8bbb919d39b5143d8eff",
+      "bytes": 2359
+    },
+    {
+      "name": "candidates.json",
+      "sha256": "eba6a747b58626c7ac3d1161fa807be349169766f4c8f54ff0016d2561fc3852",
+      "bytes": 6822
+    },
+    {
+      "name": "changes.md",
+      "sha256": "8c6862156e1f0f2c5f93886d9e95603981f7389846c189e5289d4596af5aa490",
+      "bytes": 1601
+    },
+    {
+      "name": "evidence.json",
+      "sha256": "504fcdb17c8a9ce8777d40c00ce3952d20e35c15d84d79809254026d435aba81",
+      "bytes": 1071
+    },
+    {
+      "name": "protected.md",
+      "sha256": "a2e869bcfa3e2c006837b20468629e9bc98fce227b83c59d6a38efe68af03c49",
+      "bytes": 1576
+    },
+    {
+      "name": "result.json",
+      "sha256": "3273694e898186ee2074da6650950e3a0131a29320b9238178e4be5f872586cc",
+      "bytes": 9647
+    },
+    {
+      "name": "revision.md",
+      "sha256": "4edd9e3e3545e3f5e26a9a7ac954032106c7ebd900297cff5a1276b570203e5a",
+      "bytes": 772
+    },
+    {
+      "name": "summary.md",
+      "sha256": "6698d6caa684f2556b7659ea8a29a1b7fe0d6bc6c2b41019c8c72afeea0f9549",
+      "bytes": 494
+    }
+  ]
+}
