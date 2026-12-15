@@ -1,0 +1,235 @@
+{
+  "case_id": "C02",
+  "counts": {
+    "protected": 8,
+    "redundant": 1,
+    "neutral": 0,
+    "total": 9,
+    "redundant_chars": 28,
+    "verbatim_spans": 3,
+    "numbers": 14
+  },
+  "rows": [
+    {
+      "text": "本研究是一项单中心、回顾性队列分析，纳入 96 例完成 8 周康复训练的患者。",
+      "kind": "protected",
+      "action": "keep",
+      "reason": "necessary_boundary:necessary_limit",
+      "protect_tags": [
+        "necessary_limit"
+      ],
+      "redundant_tags": [],
+      "verbatim": true,
+      "must_keep": [],
+      "has_number": true,
+      "chars": 35,
+      "para": 1,
+      "sent": 1,
+      "id": "P1-S1",
+      "material": {
+        "material": "research_notes.md",
+        "line": 3,
+        "quote": "- 设计：单中心、回顾性队列；纳入 96 例完成 8 周康复训练的患者。",
+        "shared_grams": 22,
+        "match": "lexical"
+      }
+    },
+    {
+      "text": "与对照组相比，干预组的 6 分钟步行距离增加了 42 m（95% CI 18–66 m，p = 0.001），静息心率下降了 4.5 次/分。",
+      "kind": "protected",
+      "action": "trim",
+      "reason": "data_claim:keep_numbers",
+      "protect_tags": [],
+      "redundant_tags": [],
+      "verbatim": false,
+      "must_keep": [],
+      "has_number": true,
+      "chars": 60,
+      "para": 1,
+      "sent": 2,
+      "id": "P1-S2",
+      "material": {
+        "material": "research_notes.md",
+        "line": 4,
+        "quote": "- 主要结果：干预组 6 分钟步行距离较对照组增加 42 m（95% CI 18–66 m，p = 0.001），静息心率下降 4.5 次/分。",
+        "shared_grams": 41,
+        "match": "lexical"
+      }
+    },
+    {
+      "text": "我们并不声称这一效应一定是必然的，也不能说没有其他解释。",
+      "kind": "redundant",
+      "action": "delete",
+      "reason": "redundant:double_negative",
+      "protect_tags": [],
+      "redundant_tags": [
+        "double_negative"
+      ],
+      "verbatim": false,
+      "must_keep": [],
+      "has_number": false,
+      "chars": 28,
+      "para": 2,
+      "sent": 1,
+      "id": "P2-S1",
+      "material": null
+    },
+    {
+      "text": "观察性设计无法排除混杂因素，因此这里只报告关联。",
+      "kind": "protected",
+      "action": "keep",
+      "reason": "necessary_boundary:necessary_limit",
+      "protect_tags": [
+        "necessary_limit"
+      ],
+      "redundant_tags": [],
+      "verbatim": true,
+      "must_keep": [],
+      "has_number": false,
+      "chars": 24,
+      "para": 2,
+      "sent": 2,
+      "id": "P2-S2",
+      "material": {
+        "material": "research_notes.md",
+        "line": 9,
+        "quote": "- 观察性设计无法排除混杂因素；组间差异不应被夸大。",
+        "shared_grams": 11,
+        "match": "lexical"
+      }
+    },
+    {
+      "text": "需要说明的是，本研究未采集患者日常活动量，也未记录用药依从性，因此在推断因果时必须保持谨慎。",
+      "kind": "protected",
+      "action": "rewrite",
+      "reason": "reported_gap:keep_object",
+      "protect_tags": [
+        "reported_gap"
+      ],
+      "redundant_tags": [
+        "confounder_dump"
+      ],
+      "verbatim": false,
+      "must_keep": [
+        "患者日常活动量",
+        "用药依从性"
+      ],
+      "has_number": false,
+      "chars": 46,
+      "para": 2,
+      "sent": 3,
+      "id": "P2-S3",
+      "material": {
+        "material": "research_notes.md",
+        "line": 7,
+        "quote": "- 未采集患者日常活动量；未记录用药依从性。",
+        "shared_grams": 7,
+        "match": "object"
+      }
+    },
+    {
+      "text": "干预 8 周后，两组的低密度脂蛋白水平未见显著差异（2.8 与 2.9 mmol/L，p = 0.52），提示血脂并非该效应的主要中介。",
+      "kind": "protected",
+      "action": "keep",
+      "reason": "necessary_boundary:negative_result",
+      "protect_tags": [
+        "negative_result"
+      ],
+      "redundant_tags": [],
+      "verbatim": true,
+      "must_keep": [],
+      "has_number": true,
+      "chars": 61,
+      "para": 3,
+      "sent": 1,
+      "id": "P3-S1",
+      "material": {
+        "material": "research_notes.md",
+        "line": 5,
+        "quote": "- 阴性结果：两组低密度脂蛋白水平未见显著差异（2.8 与 2.9 mmol/L，p = 0.52）。",
+        "shared_grams": 34,
+        "match": "lexical"
+      }
+    },
+    {
+      "text": "由于时间所限，本研究未能对饮食结构做深入分析，相关数据有待进一步研究。",
+      "kind": "protected",
+      "action": "rewrite",
+      "reason": "reported_gap:keep_object",
+      "protect_tags": [
+        "reported_gap"
+      ],
+      "redundant_tags": [
+        "empty_hedge",
+        "vacuous_defense"
+      ],
+      "verbatim": false,
+      "must_keep": [
+        "饮食结构"
+      ],
+      "has_number": false,
+      "chars": 35,
+      "para": 3,
+      "sent": 2,
+      "id": "P3-S2",
+      "material": {
+        "material": "research_notes.md",
+        "line": 8,
+        "quote": "- 未对饮食结构做深入分析；未测量心肺功能指标；未考虑季节因素。",
+        "shared_grams": 4,
+        "match": "object"
+      }
+    },
+    {
+      "text": "囿于条件，本研究未测量心肺功能指标，也未考虑季节因素，这一点或许还需要在更大样本中进一步验证，结果或许不能完全确定。",
+      "kind": "protected",
+      "action": "rewrite",
+      "reason": "reported_gap:keep_object",
+      "protect_tags": [
+        "reported_gap"
+      ],
+      "redundant_tags": [
+        "empty_hedge",
+        "vacuous_defense"
+      ],
+      "verbatim": false,
+      "must_keep": [
+        "心肺功能指标"
+      ],
+      "has_number": false,
+      "chars": 58,
+      "para": 4,
+      "sent": 1,
+      "id": "P4-S1",
+      "material": {
+        "material": "research_notes.md",
+        "line": 8,
+        "quote": "- 未对饮食结构做深入分析；未测量心肺功能指标；未考虑季节因素。",
+        "shared_grams": 6,
+        "match": "object"
+      }
+    },
+    {
+      "text": "总体上，干预组的康复依从率为 91.7%，高于对照组的 83.3%，但组间差异不应被夸大。",
+      "kind": "protected",
+      "action": "trim",
+      "reason": "data_claim:keep_numbers",
+      "protect_tags": [],
+      "redundant_tags": [],
+      "verbatim": false,
+      "must_keep": [],
+      "has_number": true,
+      "chars": 43,
+      "para": 4,
+      "sent": 2,
+      "id": "P4-S2",
+      "material": {
+        "material": "research_notes.md",
+        "line": 6,
+        "quote": "- 依从性：干预组康复依从率 91.7%，对照组 83.3%。",
+        "shared_grams": 12,
+        "match": "lexical"
+      }
+    }
+  ]
+}
