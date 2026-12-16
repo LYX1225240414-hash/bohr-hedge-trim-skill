@@ -36,9 +36,17 @@ TEXT_EXT = {'.md', '.txt', '.json', '.csv', '.tsv', '.yaml', '.yml', '.tex'}
 NUM_RE = re.compile(r'(?<![A-Za-z0-9.])\d+(?:[.,]\d+)*(?![A-Za-z])')
 
 # Independent copies of the redundancy cues (deliberately not imported).
+# Tiers: strong cues mark defensive/padded sentences on their own; weak hedge
+# words only mark a sentence when it is defensive-frame commentary (otherwise
+# it is a substantive claim and must be kept - ``hedge_guarded``).
+WEAK_HEDGE = re.compile(
+    r'可能|或许|也许|在(一定|某种)程度上|一定程度上|某种程度上|似乎|大概|基本上|'
+    r'可以说是|相对而言')
+DEFENSIVE_FRAME = re.compile(
+    r'谨慎|审慎|存疑|怀疑|疑虑|质疑|解读|理解|看待|读者|作者|观点|看法|'
+    r'声称|保证|断言|适用|外推|推广|普遍|退让|提醒|注意|解释|结论|争议|局限|不足|边界')
 REDUNDANT = [
-    re.compile(r'可能|或许|也许|在(一定|某种)程度上|一定程度上|某种程度上|似乎|大概|基本上|'
-               r'可以说是|相对而言|有待(进一步)?(研究|验证|证实|探讨|观察)|尚(需|待)|'
+    re.compile(r'有待(进一步)?(研究|验证|证实|探讨|观察)|尚(需|待)|'
                r'仍需(更多|进一步)?(研究|工作|验证|证据)|不排除|难以(断言|确定)|'
                r'不敢(断言|保证)|无法(完全)?(确定|判断)|需要(更多|进一步)(研究|证据)'),
     re.compile(r'(所有|任何|完全|必然|一律|无一例外|普遍适用|任何情况下)[^。；]{0,40}'
@@ -105,7 +113,10 @@ def sentences(par):
 def looks_redundant(sentence):
     if NUM_RE.search(sentence or ''):
         return False
-    return any(rx.search(sentence) for rx in REDUNDANT)
+    if any(rx.search(sentence) for rx in REDUNDANT):
+        return True
+    return bool(WEAK_HEDGE.search(sentence or '')
+                and DEFENSIVE_FRAME.search(sentence or ''))
 
 
 def load_materials(case_path):
@@ -271,8 +282,21 @@ def verify(case_path, out):
     missing_num = [n for n in draft_nums if n not in rev_nums]
     invented = [n for n in rev_nums if n not in pool]
     before_red = sum(1 for r in rows if r.get('kind') == 'redundant')
+    by_sq = {squash(r.get('text', '')): r for r in rows}
+
+    def revised_kind(sent):
+        sq = squash(sent)
+        row = by_sq.get(sq)
+        if row is not None:
+            return row.get('kind')
+        # a trimmed gap sentence is a shortened form of a protected draft row
+        for r in rows:
+            if r.get('kind') == 'protected' and squash(r.get('text', '')).startswith(sq):
+                return 'protected'
+        return 'redundant' if looks_redundant(sent) else 'neutral'
+
     after_red = sum(1 for par in paragraphs(revised_text) for s in sentences(par)
-                    if looks_redundant(s))
+                    if revised_kind(s) == 'redundant')
     expected = {
         'boundary_kept': [len(verbatim_rows) - len(missing_v), len(verbatim_rows)],
         'facts_kept': [len(facts) - len(missing_f), len(facts)],
