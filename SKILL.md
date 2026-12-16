@@ -31,7 +31,7 @@ description: Trim redundant defensive wording from a paper discussion while keep
 | `SUBMISSION.md` | 提交说明，三段小标题：好任务 / 好作品 / 好效果 |
 | `GITHUB_URL.txt` | 第一行作品公开仓库地址，第二行包内相对路径 `SKILL.md` |
 | `scripts/` | 六个标准库脚本（第 3 节） |
-| `example/` | 自造练习样例（`public-task/P01–P03`，作者自编，非任何评测案例）与其真跑产物（`outputs/P01–P03`）；与评测固定案例无关，不含其输入或答案 |
+| `example/` | 自造练习样例（`public-task/P01–P03`，作者自编，非任何评测案例）与单文件真跑摘要（`outputs/P01–P03.md`），以及跨领域盲测样例（`blind/B01`，作者独立撰写，非规则模板生成）；与评测固定案例无关，不含其输入或答案 |
 
 包内只放文本文件（`.md/.py/.json/.txt`），不放 pdf/docx/pptx/png，不写账号、密码或令牌。
 
@@ -44,8 +44,8 @@ description: Trim redundant defensive wording from a paper discussion while keep
 | `scripts/rewrite.py` | 确定性改写：删冗余句、裁剪缺口句道歉从句、长度护栏 | 上面两个 |
 | `scripts/reconcile.py` | 句级 diff 生成 `changes[]`、六项审计、`evidence[]`、`boundary[]` | 标准库 `difflib re` |
 | `scripts/run_case.py` | **唯一入口**：一次运行落盘十件产物；任何异常也落契约同形产物 | 上述四个 |
-| `scripts/verify_outputs.py` | 独立复核脚本（不 import 内核）：回原稿/材料重算全部计数、哈希、证据行 | 标准库 |
-| `example/public-task/`、`example/outputs/` | 公开练习案例与对应真跑产物 | — |
+| `scripts/verify_outputs.py` | 对账复核脚本（不 import 内核）：回原稿/材料重算全部计数、哈希、证据行；与内核同作者同规则，只防产物对不上或被改，不能发现规则本身误判 | 标准库 |
+| `example/public-task/`、`example/outputs/`、`example/blind/` | 自造练习案例、每案一份真跑摘要（`outputs/P01–P03.md`）与盲测样例 B01（含人工逐句核对表） | — |
 
 无第三方包，无需安装步骤，容器内没有 pandas/numpy 也能跑。
 
@@ -62,7 +62,8 @@ python3 /skills/weekly-skill/scripts/run_case.py \
 | `--work` | `/app/work` | 工作目录（写入检查用中间件） |
 | `--out` | `/app/output` | 产物目录（十件产物全部写在这里） |
 
-退出码：`0` = `status=ok`；`2` = `status=partial`（审计有发现、缺材料，或长度护栏恢复过句子）；
+退出码：`0` = 十件产物全部写齐（`status=ok` 或 `partial` 均如此；是否降级一律看
+`status` / `audit` / `uncertainties`，不靠退出码判定）；
 `3` = case 不可用（缺 `case.json` / 非法 JSON / 无草稿），此时仍写齐十件契约同形产物
 （`status=partial`，`issue_code` 标明原因），产物目录永不为空。
 
@@ -94,19 +95,29 @@ python3 /skills/weekly-skill/scripts/verify_outputs.py --case /input/case.json -
 
 ### 5.2 视为冗余的句子（`kind=redundant`，整句删除）
 
-| 标签 | 判据 |
-|---|---|
-| `empty_hedge` | 可能 / 或许 / 也许 / 在一定程度上 / 似乎 / 基本上 / 有待进一步研究 / 尚需 / 仍需更多研究 / 不排除 / 难以断言 |
-| `setup_then_deny` | 先扩大到「所有/任何/完全/必然」，再「并不声称/不能保证/无法排除」 |
-| `scope_inflation` | 所有…均/都、无论…都、无一例外 |
-| `vacuous_defense` | 由于时间/条件/数据/篇幅所限、囿于 |
-| `confounder_dump` | 一句连列两处「未测量/未记录/未考虑」并带「谨慎/存疑/局限/不足」提示，或「诸多未测量因素」 |
-| `apology_chain` | 需要指出的是…可能、必须承认、应当指出 |
-| `double_negative` | 并非没有…、不能说没有… |
+**不按单词命中即删。** 冗余分两档：强判据（整句删除）；弱模糊词（`weak_hedge`：
+可能 / 或许 / 也许 / 在一定程度上 / 似乎 / 大概 / 基本上 / 相对而言）单独命中时，
+只有当句子本身是防御性套话（含 `谨慎/审慎/存疑/解读/读者/适用/边界/声称/保证/断言/结论`
+等防御框架词）才删。弱模糊词落在有对象、有论点的实义句里（如「催化剂在高温下可能失活」）
+不删：标记 `kind=neutral`、`action=keep`、`reason=hedge_guarded:substantive_claim`，原句逐字保留。
+
+| 标签 | 判据 | 处置 |
+|---|---|---|
+| `empty_hedge` | 叠加式退让短语：有待进一步研究 / 尚需 / 仍需更多研究 / 不排除 / 难以断言 / 无法确定 / 需要更多研究 | 删除 |
+| `weak_hedge`（需防御框架词） | 可能 / 或许 / 也许 / 在一定程度上 / 似乎 / 大概 / 基本上 / 相对而言 + 防御框架词 | 删除 |
+| `setup_then_deny` | 先扩大到「所有/任何/完全/必然」，再「并不声称/不能保证/无法排除」 | 删除 |
+| `scope_inflation` | 所有…均/都、无论…都、无一例外 | 删除 |
+| `vacuous_defense` | 由于时间/条件/数据/篇幅所限、囿于 | 删除 |
+| `confounder_dump` | 一句连列两处「未测量/未记录/未考虑」并带「谨慎/存疑/局限/不足」提示，或「诸多未测量因素」 | 删除 |
+| `apology_chain` | 需要指出的是…可能、必须承认、应当指出 | 删除 |
+| `double_negative` | 并非没有…、不能说没有… | 删除 |
+
+每次实际删除的句编号与原文逐条写入 `protected.md` 的「已删句（供人工复核）」清单，
+便于人工抽查是否有实义句被误删。
 
 ### 5.3 改写规则（`scripts/rewrite.py`，完全由分类结果驱动）
 
-1. `redundant` 句 → 删除。
+1. `redundant` 句 → 删除（受 5.2 兜底：`hedge_guarded` 句为 `neutral` 不删；实际删除清单写进 `protected.md` 供人工复核）。
 2. `protected` 且带 `must_keep` 的缺口句 → 按逗号/分号切分句段：删去纯语篇前缀
    （「需要指出的是」「值得注意的是」等）、含「谨慎/审慎/存疑/有待进一步/或许/可能」的
    道歉或提醒句段、纯空泛辩护句段（由于…所限/囿于）。**含 `must_keep` 对象、含数值、
@@ -129,7 +140,7 @@ python3 /skills/weekly-skill/scripts/verify_outputs.py --case /input/case.json -
 | `redundancy_delta` | `[修订后冗余句数, 修订前冗余句数]`，修订后不得大于修订前 |
 
 长度护栏单一阈值：目标区间 `0.55–1.15` 倍。修订稿低于 `0.55` 倍时先按 5.3 第 4 步恢复被删句；恢复后仍 `<0.55` 倍或 `>1.15` 倍，记一条 `audit.issues`（正常改写恒定 ≤1.0，不会触发上限）。
-任何一条不过 → `status=partial`，`audit.issues` 与 `uncertainties` 逐条写出，产物照常全写。
+任何一条不过 → `status=partial`，`audit.issues` 与 `uncertainties` 逐条写出，产物照常全写，退出码仍为 0。
 
 ### 5.5 材料依据对齐
 
@@ -148,7 +159,7 @@ python3 /skills/weekly-skill/scripts/verify_outputs.py --case /input/case.json -
 | `evidence.json` | 材料证据数组，与 `result.evidence` 完全一致 |
 | `audit.json` | 审计对象，与 `result.audit` 完全一致 |
 | `boundary.json` | 边界数组，与 `result.boundary` 完全一致 |
-| `protected.md` | 人类可读边界清单：逐字保留句 / 声明缺口（须保留对象）/ 含数值句 |
+| `protected.md` | 人类可读边界清单：逐字保留句 / 声明缺口（须保留对象）/ 含数值句 / 已删句清单（逐条带原句与标签，供人工复核） |
 | `candidates.json` | 逐句分类表：`case_id`、`counts{}`、`rows[]`（第 6.2 节） |
 | `run-log.json` | 运行记录：状态、输入与九件产物的 sha256/字节数、步骤、计数（第 6.3 节） |
 | `summary.md` | 中文小结，所有数字与 `audit` / `result` 逐项对账（第 6.4 节） |
@@ -233,10 +244,10 @@ python3 /skills/weekly-skill/scripts/verify_outputs.py --case /input/case.json -
 | `/input/case.json` 缺失 | 写齐十件产物：`status=partial`、`issue_code=case_json_missing`、`result.text=""`，退出 3 | 保留产物；在响应里说明缺失路径，不编造案例内容 |
 | case.json 不是合法 JSON | 同上，`issue_code=case_json_invalid`，退出 3 | 同上 |
 | 草稿定位不到 | 同上，`issue_code=draft_not_found`，退出 3 | 同上 |
-| 草稿未命中键名白名单（按最长字符串兜底选取） | 继续跑；`uncertainties` 记 `draft_source=fallback` 一条并计入降级 → `status=partial`，退出 2；十件产物照写 | 在响应里提示「草稿为兜底选取，请人工核对」；不当作 `ok` 交付 |
-| `/input/materials/` 缺失或为空 | 继续跑，`basis.material=null` + `note`，`status=partial`，`uncertainties` 记 `no_material_files`，退出 2 | 照交修订稿，明确「无材料可引」 |
-| 审计有发现（丢边界/丢数字/新数字/长度越界） | 全部产物照写，`status=partial`，退出 2 | 不删产物；在响应里逐条转述 `audit.issues` |
-| 长度护栏恢复过句子 | 产物的 `rewrite_notes.restored` 与 `uncertainties` 各记一条，退出 0/2 视审计 | 说明哪些句因护栏保留 |
+| 草稿未命中键名白名单（按最长字符串兜底选取） | 继续跑；`uncertainties` 记 `draft_source=fallback` 一条并计入降级 → `status=partial`；十件产物照写，退出 0 | 在响应里提示「草稿为兜底选取，请人工核对」；不当作 `ok` 交付 |
+| `/input/materials/` 缺失或为空 | 继续跑，`basis.material=null` + `note`，`status=partial`，`uncertainties` 记 `no_material_files`，退出 0 | 照交修订稿，明确「无材料可引」 |
+| 审计有发现（丢边界/丢数字/新数字/长度越界） | 全部产物照写，`status=partial`，退出 0 | 不删产物；在响应里逐条转述 `audit.issues` |
+| 长度护栏恢复过句子 | 产物的 `rewrite_notes.restored` 与 `uncertainties` 各记一条，退出 0 | 说明哪些句因护栏保留 |
 | 原稿无冗余句 | `changes=[]`，`status=ok`，`uncertainties` 记「原稿经核对已符合编辑要求，未作改动」 | 原样交付 |
 | `/app/output` 不可写 | 先在 `/app/work` 重试；仍失败则 stderr 报真实错误、退出 3 | 报错，不谎称成功 |
 | 材料/草稿含乱码字节 | 依次 utf-8-sig / utf-8 / gb18030，最后 `replace` | 不因编码失败丢案例 |
@@ -261,9 +272,9 @@ mkdir -p /tmp/w /tmp/o
 python3 /skills/weekly-skill/scripts/run_case.py \
   --case /skills/weekly-skill/example/public-task/P01/case.json --work /tmp/w --out /tmp/o
 # case_id=P01 status=ok
-# sentences=10 protected=7 redundant=2 neutral=1
-# changes=4 evidence=2 boundary=7
-# chars 439 -> 302, redundant 2 -> 0
+# sentences=10 protected=7 redundant=1 neutral=2
+# changes=3 evidence=2 boundary=7
+# chars 439 -> 351, redundant 1 -> 0
 python3 /skills/weekly-skill/scripts/verify_outputs.py \
   --case /skills/weekly-skill/example/public-task/P01/case.json --out /tmp/o
 # problems: 0
@@ -275,30 +286,33 @@ python3 /skills/weekly-skill/scripts/verify_outputs.py \
 {
   "case_id": "P01", "status": "ok",
   "result": {"text": "本研究比较了两种施氮水平下水稻根系生物量的差异。…",
-             "language": "zh", "char_count": 302, "paragraphs": 4, "change_count": 4},
-  "changes": [{"id": "ch01", "op": "delete", "before": "这些结果可能在一定程度上提示…",
-               "after": "", "before_ids": ["P1-S3"], "kinds": ["redundant"],
-               "reasons": ["redundant:empty_hedge"], "removed_chars": 49,
-               "basis": {"material": null, "line": null, "quote": null, "shared_grams": 0,
-                         "note": "no material claim in this span; wording only"}},
-              {"id": "ch02", "op": "rewrite", "before": "需要指出的是，本研究未测量土壤含水量…",
+             "language": "zh", "char_count": 351, "paragraphs": 4, "change_count": 3},
+  "changes": [{"id": "ch01", "op": "rewrite", "before": "需要指出的是，本研究未测量土壤含水量…",
                "after": "本研究未测量土壤含水量，也未记录田间温度。", "before_ids": ["P2-S1"],
                "kinds": ["protected"], "reasons": ["reported_gap:keep_object"], "removed_chars": 24,
                "basis": {"material": "research_notes.md", "line": 7,
                          "quote": "- 未测量土壤含水量；未记录田间温度；未测量土壤氮素淋失；未测量土壤微生物量。",
-                         "shared_grams": 5}}],
+                         "shared_grams": 5}},
+              {"id": "ch02", "op": "delete", "before": "不过，我们并不声称该结论一定适用于所有土壤类型…",
+               "after": "", "before_ids": ["P2-S2"], "kinds": ["redundant"],
+               "reasons": ["redundant:setup_then_deny"], "removed_chars": 46,
+               "basis": {"material": null, "line": null, "quote": null, "shared_grams": 0,
+                         "note": "no material claim in this span; wording only"}}],
   "audit": {"ok": true, "issues": [], "checks": {"boundary_kept": [4, 4], "facts_kept": [3, 3],
             "numbers_preserved": [9, 9], "numbers_sourced": [9, 9],
-            "negative_kept": [1, 1], "redundancy_delta": [0, 2]}},
-  "rewrite_notes": {"deleted": ["P1-S3", "P2-S2"], "trimmed": ["P2-S1", "P4-S1"],
+            "negative_kept": [1, 1], "redundancy_delta": [0, 1]}},
+  "rewrite_notes": {"deleted": ["P2-S2"], "trimmed": ["P2-S1", "P4-S1"],
                     "restored": [], "guard": "ok"},
   "uncertainties": []
 }
 ```
+（原稿第 10 句 `P1-S3`「这些结果可能在一定程度上提示…」含弱模糊词但是实义主张，按 5.2 护栏
+标 `hedge_guarded:substantive_claim` 保留，不在 `changes` 中。）
 
 ## 10. 复现记录
 
 - 依赖：Python 3.8+ 标准库（`argparse hashlib json os re difflib sys`），无第三方包、无网络、无子进程。
-- 确定性：无 `random`/`time`/`datetime`，遍历按固定顺序，JSON 固定缩进；同输入两次运行十件产物 sha256 一致（`example/outputs/P01–P03` 为真跑留档）。
-- 校验：`verify_outputs.py` 不 import 内核，独立重算审计六项、改动前后位置、证据行与原文、产物/输入 sha256、小结数字，不符即 `PROBLEM …` 退出 1。
+- 确定性：无 `random`/`time`/`datetime`，遍历按固定顺序，JSON 固定缩进；同输入两次运行十件产物 sha256 一致（`example/outputs/P01–P03.md` 为每案单文件真跑摘要；完整十件产物按第 9 节命令可复现且逐字节一致）。
+- 对账校验：`verify_outputs.py` 不 import 内核，回原稿/材料重算审计六项、改动前后位置、证据行与原文、产物/输入 sha256、小结数字，不符即 `PROBLEM …` 退出 1；与内核同作者同规则，边界是只防产物对不上或被改，不能证明规则本身判对。
+- 盲测：`example/blind/B01`（作者独立撰写的催化讨论稿，12 句，非规则模板生成）人工逐句核对：误删 0/8、漏删 0/4；其中 2 条弱模糊词实义主张句（`P1-S2`、`P1-S3`）被护栏保留。仍非正式发表论文，属已知局限。
 - 取舍：保留边界优先于删退让；无法证明安全的裁剪一律保持原句。
