@@ -39,12 +39,23 @@ PROTECT_RULES = (
 )
 
 # --- redundancy: these are the spans the revision is expected to cut -------
+# Redundancy is NOT decided by a single hedge word alone. Two tiers:
+#   * strong cues (apology chains, vacuous defences, scoped over-claims,
+#     stacked-weakening phrases such as 有待进一步研究 / 仍需更多验证) mark a
+#     sentence that defends itself instead of saying something;
+#   * weak hedges (可能 / 或许 / 也许 / 在一定程度上 ...) modify an ordinary
+#     declarative claim. On their own they only make a sentence deletable when
+#     the sentence is itself defensive commentary (谨慎/审慎/解读/适用边界 ...);
+#     otherwise it carries a substantive claim and is kept verbatim
+#     (``hedge_guarded:substantive_claim``).
 REDUNDANT_RULES = (
     ('empty_hedge',
-     r'可能|或许|也许|在(一定|某种)程度上|一定程度上|某种程度上|似乎|大概|基本上|'
-     r'可以说是|相对而言|有待(进一步)?(研究|验证|证实|探讨|观察)|尚(需|待)|'
+     r'有待(进一步)?(研究|验证|证实|探讨|观察)|尚(需|待)|'
      r'仍需(更多|进一步)?(研究|工作|验证|证据)|不排除|难以(断言|确定)|'
      r'不敢(断言|保证)|无法(完全)?(确定|判断)|需要(更多|进一步)(研究|证据)'),
+    ('weak_hedge',
+     r'可能|或许|也许|在(一定|某种)程度上|一定程度上|某种程度上|似乎|大概|基本上|'
+     r'可以说是|相对而言'),
     ('setup_then_deny',
      r'(所有|任何|完全|必然|一律|无一例外|普遍适用|任何情况下)[^。；]{0,40}'
      r'(并不|不敢|不能|无法|不予)(声称|断言|保证|排除|认为|确认)'),
@@ -70,6 +81,17 @@ _COMPILED = {
     'protect': tuple((tag, re.compile(rx)) for tag, rx in PROTECT_RULES),
     'redundant': tuple((tag, re.compile(rx)) for tag, rx in REDUNDANT_RULES),
 }
+
+# Words that show a sentence is talking about hedging / interpretation itself
+# rather than asserting a fact. A sentence whose only redundancy cue is a weak
+# hedge is deletable only when it is made of these defensive-frame words.
+DEFENSIVE_FRAME = re.compile(
+    r'谨慎|审慎|存疑|怀疑|疑虑|质疑|解读|理解|看待|读者|作者|观点|看法|'
+    r'声称|保证|断言|适用|外推|推广|普遍|退让|提醒|注意|解释|结论|争议|局限|不足|边界')
+
+
+def defensive_frame(sentence):
+    return bool(DEFENSIVE_FRAME.search(sentence or ''))
 
 VERBATIM_KINDS = {'negative_result', 'necessary_limit', 'reported_limit',
                   'author_followup'}
@@ -132,9 +154,15 @@ def classify(sentence):
         if 'negative_result' in protect:
             reason = 'data_claim:keep_negative_result'
     elif redundant:
-        kind = 'redundant'
-        action = 'delete'
-        reason = 'redundant:%s' % redundant[0]
+        strong = [t for t in redundant if t != 'weak_hedge']
+        if not strong and not defensive_frame(sentence):
+            # Weak hedge inside an ordinary claim: keep the claim verbatim.
+            kind, action = 'neutral', 'keep'
+            reason = 'hedge_guarded:substantive_claim'
+        else:
+            kind = 'redundant'
+            action = 'delete'
+            reason = 'redundant:%s' % (strong[0] if strong else redundant[0])
     else:
         kind, action = 'neutral', 'keep'
         reason = 'no_rule_hit'
