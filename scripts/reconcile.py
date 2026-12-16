@@ -24,7 +24,7 @@ def _change(idx, op, before, after, src):
     reasons = sorted({r['reason'] for r in src})
     mat = next((r['material'] for r in src if r.get('material')), None)
     change = {
-        'id': 'C%02d' % idx,
+        'id': 'ch%02d' % idx,
         'op': op,
         'before': before[:400],
         'after': after[:400],
@@ -155,8 +155,8 @@ def audit(draft, revised, rows, materials):
 
     draft_chars = case_io.char_count(draft)
     revised_chars = case_io.char_count(revised)
-    if draft_chars and revised_chars and not (0.5 <= revised_chars / draft_chars <= 1.15):
-        issues.append('length changed %d -> %d chars, outside 0.50-1.15x'
+    if draft_chars and revised_chars and not (0.55 <= revised_chars / draft_chars <= 1.15):
+        issues.append('length changed %d -> %d chars, outside 0.55-1.15x'
                       % (draft_chars, revised_chars))
 
     return {
