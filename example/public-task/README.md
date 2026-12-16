@@ -9,7 +9,10 @@
 | `P03/` | 挑战 | 中英混排、必要限定句内含「可能」仍须逐字保留（边界优先于冗余）、范围膨胀（scope_inflation）、三处声明缺口、回顾性限定 |
 
 每个案例一个 `case.json`（含 `case_id` / `draft` / `edit_requirement`）与 `materials/research_notes.md`（研究记录）。
-`../outputs/<case_id>/` 是用 `scripts/run_case.py` 真跑出来的 10 件产物，重跑应逐字节一致。
+`../outputs/<case_id>.md` 是用 `scripts/run_case.py` 真跑结果的**单文件摘要**（每案 1 件，不再随包堆放 30 件产物）；
+完整十件产物用下面的命令跑一遍即可复现（与摘要逐项一致）。
+
+另见 `../blind/B01/`：作者独立撰写的跨领域盲测讨论稿（非规则模板生成）与逐句人工核对表。
 
 运行：
 
