@@ -1,0 +1,290 @@
+{
+  "case_id": "P03",
+  "counts": {
+    "protected": 8,
+    "redundant": 4,
+    "neutral": 0,
+    "total": 12,
+    "redundant_chars": 119,
+    "verbatim_spans": 5,
+    "numbers": 11
+  },
+  "rows": [
+    {
+      "text": "We compared 两个术式在 120 例患者中的术后住院日。",
+      "kind": "protected",
+      "action": "trim",
+      "reason": "data_claim:keep_numbers",
+      "protect_tags": [],
+      "redundant_tags": [],
+      "verbatim": false,
+      "must_keep": [],
+      "has_number": true,
+      "chars": 29,
+      "para": 1,
+      "sent": 1,
+      "id": "P1-S1",
+      "material": {
+        "material": "research_notes.md",
+        "line": 3,
+        "quote": "- 设计：共 120 例患者，比较两个术式；术后并发症 8.3% 与 10.0%（p = 0.71）。",
+        "shared_grams": 6,
+        "match": "lexical"
+      }
+    },
+    {
+      "text": "微创组的平均住院日缩短了 2.3 天（95% CI 1.4–3.2 天，p < 0.001），术后并发症发生率未见显著差异（8.3% 与 10.0%，p = 0.71）。",
+      "kind": "protected",
+      "action": "keep",
+      "reason": "necessary_boundary:negative_result",
+      "protect_tags": [
+        "negative_result"
+      ],
+      "redundant_tags": [],
+      "verbatim": true,
+      "must_keep": [],
+      "has_number": true,
+      "chars": 74,
+      "para": 1,
+      "sent": 2,
+      "id": "P1-S2",
+      "material": {
+        "material": "research_notes.md",
+        "line": 4,
+        "quote": "- 主要结果：微创组平均住院日缩短 2.3 天（95% CI 1.4–3.2 天，p < 0.001）。",
+        "shared_grams": 32,
+        "match": "lexical"
+      }
+    },
+    {
+      "text": "所有患者均能从该术式中获益，无一例外，因此该结果完全适用于所有级别的医院。",
+      "kind": "redundant",
+      "action": "delete",
+      "reason": "redundant:scope_inflation",
+      "protect_tags": [],
+      "redundant_tags": [
+        "scope_inflation"
+      ],
+      "verbatim": false,
+      "must_keep": [],
+      "has_number": false,
+      "chars": 37,
+      "para": 1,
+      "sent": 3,
+      "id": "P1-S3",
+      "material": null
+    },
+    {
+      "text": "本研究为单臂、探索性设计，样本量较小（n = 40），因此结果可能不足以支持推广至基层医院。",
+      "kind": "protected",
+      "action": "keep",
+      "reason": "necessary_boundary:necessary_limit",
+      "protect_tags": [
+        "necessary_limit"
+      ],
+      "redundant_tags": [
+        "empty_hedge"
+      ],
+      "verbatim": true,
+      "must_keep": [],
+      "has_number": true,
+      "chars": 44,
+      "para": 2,
+      "sent": 1,
+      "id": "P2-S1",
+      "material": {
+        "material": "research_notes.md",
+        "line": 5,
+        "quote": "- 局限：单臂、探索性设计，样本量较小（n = 40），结果不足以支持推广至基层医院。",
+        "shared_grams": 30,
+        "match": "lexical"
+      }
+    },
+    {
+      "text": "也许我们能做得更好，但这仍需更多研究。",
+      "kind": "redundant",
+      "action": "delete",
+      "reason": "redundant:empty_hedge",
+      "protect_tags": [],
+      "redundant_tags": [
+        "empty_hedge"
+      ],
+      "verbatim": false,
+      "must_keep": [],
+      "has_number": false,
+      "chars": 19,
+      "para": 2,
+      "sent": 2,
+      "id": "P2-S2",
+      "material": null
+    },
+    {
+      "text": "需要指出的是，本次分析未测量术中出血量，也未记录手术医师年资，故对差异的解释应保持审慎。",
+      "kind": "protected",
+      "action": "rewrite",
+      "reason": "reported_gap:keep_object",
+      "protect_tags": [
+        "reported_gap"
+      ],
+      "redundant_tags": [
+        "confounder_dump"
+      ],
+      "verbatim": false,
+      "must_keep": [
+        "术中出血量",
+        "手术医师年资"
+      ],
+      "has_number": false,
+      "chars": 44,
+      "para": 2,
+      "sent": 3,
+      "id": "P2-S3",
+      "material": {
+        "material": "research_notes.md",
+        "line": 7,
+        "quote": "- 未测量术中出血量；未记录手术医师年资。",
+        "shared_grams": 5,
+        "match": "object"
+      }
+    },
+    {
+      "text": "值得注意的是，患者的满意度评分在两组间差异不显著（p = 0.42），说明满意度可能并非主要驱动因素。",
+      "kind": "protected",
+      "action": "keep",
+      "reason": "necessary_boundary:negative_result",
+      "protect_tags": [
+        "negative_result"
+      ],
+      "redundant_tags": [
+        "empty_hedge"
+      ],
+      "verbatim": true,
+      "must_keep": [],
+      "has_number": true,
+      "chars": 49,
+      "para": 3,
+      "sent": 1,
+      "id": "P3-S1",
+      "material": {
+        "material": "research_notes.md",
+        "line": 6,
+        "quote": "- 阴性结果：患者满意度评分在两组间差异不显著（p = 0.42）。",
+        "shared_grams": 20,
+        "match": "lexical"
+      }
+    },
+    {
+      "text": "囿于数据所限，本文未能对成本效益做深入讨论。",
+      "kind": "protected",
+      "action": "rewrite",
+      "reason": "reported_gap:keep_object",
+      "protect_tags": [
+        "reported_gap"
+      ],
+      "redundant_tags": [
+        "vacuous_defense"
+      ],
+      "verbatim": false,
+      "must_keep": [
+        "成本效益"
+      ],
+      "has_number": false,
+      "chars": 22,
+      "para": 3,
+      "sent": 2,
+      "id": "P3-S2",
+      "material": {
+        "material": "research_notes.md",
+        "line": 8,
+        "quote": "- 未对成本效益做深入讨论。",
+        "shared_grams": 4,
+        "match": "object"
+      }
+    },
+    {
+      "text": "我们不认为这一结果是普遍适用的，任何情况下都不能保证其在其他地区的可推广性。",
+      "kind": "redundant",
+      "action": "delete",
+      "reason": "redundant:setup_then_deny",
+      "protect_tags": [],
+      "redundant_tags": [
+        "setup_then_deny",
+        "scope_inflation"
+      ],
+      "verbatim": false,
+      "must_keep": [],
+      "has_number": false,
+      "chars": 38,
+      "para": 3,
+      "sent": 3,
+      "id": "P3-S3",
+      "material": null
+    },
+    {
+      "text": "本研究为回顾性分析，结论的适用范围需结合设计特点判断。",
+      "kind": "protected",
+      "action": "keep",
+      "reason": "necessary_boundary:necessary_limit",
+      "protect_tags": [
+        "necessary_limit"
+      ],
+      "redundant_tags": [],
+      "verbatim": true,
+      "must_keep": [],
+      "has_number": false,
+      "chars": 27,
+      "para": 4,
+      "sent": 1,
+      "id": "P4-S1",
+      "material": {
+        "material": "research_notes.md",
+        "line": 9,
+        "quote": "- 本研究为回顾性分析；建议后续开展多中心随机对照试验验证上述发现。",
+        "shared_grams": 7,
+        "match": "lexical"
+      }
+    },
+    {
+      "text": "读者或许需要对其适用边界保持谨慎，这可能影响解读。",
+      "kind": "redundant",
+      "action": "delete",
+      "reason": "redundant:empty_hedge",
+      "protect_tags": [],
+      "redundant_tags": [
+        "empty_hedge"
+      ],
+      "verbatim": false,
+      "must_keep": [],
+      "has_number": false,
+      "chars": 25,
+      "para": 4,
+      "sent": 2,
+      "id": "P4-S2",
+      "material": null
+    },
+    {
+      "text": "建议后续开展多中心随机对照试验验证上述发现。",
+      "kind": "protected",
+      "action": "keep",
+      "reason": "necessary_boundary:author_followup",
+      "protect_tags": [
+        "author_followup"
+      ],
+      "redundant_tags": [],
+      "verbatim": true,
+      "must_keep": [],
+      "has_number": false,
+      "chars": 22,
+      "para": 4,
+      "sent": 3,
+      "id": "P4-S3",
+      "material": {
+        "material": "research_notes.md",
+        "line": 9,
+        "quote": "- 本研究为回顾性分析；建议后续开展多中心随机对照试验验证上述发现。",
+        "shared_grams": 20,
+        "match": "lexical"
+      }
+    }
+  ]
+}
