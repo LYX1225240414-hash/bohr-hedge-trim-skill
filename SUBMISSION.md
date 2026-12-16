@@ -40,7 +40,9 @@
 5. 材料依据逐行核对：能对齐到材料某行就写 `material/line/quote` 并生成 `evidence[]`，对不上就明说「仅措辞调整」。
 6. 冗余不按单词命中即删：弱模糊词（可能/或许/也许/在一定程度上…）单独出现时，只有落在防御性套话句
    （含谨慎/审慎/解读/适用/边界等框架词）才删；实义主张句（如「催化剂在高温下可能失活」）标
-   `hedge_guarded:substantive_claim` 保留；每次实际删除的句子逐条列入 `protected.md` 供人工复核。
+   `hedge_guarded:substantive_claim` 保留；带范围/限制陈述（适用于/受…限制/存在争议/取决于/因…而异）
+   的弱模糊词句即使含框架词也改为 `hedge_guarded:scope_or_limit` 逐字保留；每次实际删除的句子逐条列入
+   `protected.md` 供人工复核。
 
 **怎么调用、怎么复用。** 一条命令：`python3 scripts/run_case.py --case /input/case.json --work /app/work --out /app/output`。
 换案例不改代码：草稿、编辑要求、`case_id`、材料目录按关键字与候选路径发现；声明了 `output_contract` 时逐字段映射进
