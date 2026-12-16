@@ -63,6 +63,11 @@ REDUNDANT = [
     re.compile(r'(并非|不是)(没有|不能|无法)[^。；]{0,20}(可能|意义|价值)|'
                r'不能(说|认为)(没有|不存在)'),
 ]
+# Scope or limitation statements a weak hedge qualifies (e.g. 可能仅适用于… /
+# 可能受到…限制 / 可能存在争议) are substantive limits, never deletions.
+WEAK_HEDGE_GUARD = re.compile(
+    r'适用于|受[^。；]{0,16}(限制|制约|影响)|存在(争议|分歧|不确定性)|'
+    r'仍有(争议|分歧|不确定性)|取决于|因[^。；]{0,12}而异')
 
 
 def squash(text):
@@ -116,7 +121,8 @@ def looks_redundant(sentence):
     if any(rx.search(sentence) for rx in REDUNDANT):
         return True
     return bool(WEAK_HEDGE.search(sentence or '')
-                and DEFENSIVE_FRAME.search(sentence or ''))
+                and DEFENSIVE_FRAME.search(sentence or '')
+                and not WEAK_HEDGE_GUARD.search(sentence or ''))
 
 
 def load_materials(case_path):
