@@ -340,7 +340,7 @@ def verify(case_path, out):
     rev_sq = squash(revised_text)
     for i, ch in enumerate(changes, 1):
         cid = ch.get('id')
-        if cid != 'C%02d' % i:
+        if cid != 'ch%02d' % i:
             add('R6 change id 顺序错误: %r' % cid)
         op = ch.get('op')
         if op not in ('delete', 'rewrite', 'insert'):
@@ -520,7 +520,7 @@ def verify(case_path, out):
             add('R10 protected.md 未列出逐字边界 %s' % r['id'])
     # changes.md table row count == len(changes)
     table_rows = [ln for ln in files['changes.md'].splitlines()
-                  if ln.startswith('| C')]
+                  if re.match(r'\|\s*ch\d+\s*\|', ln)]
     if len(table_rows) != len(changes):
         add('R10 changes.md 表格行数 %d != changes %d' % (len(table_rows), len(changes)))
     if len(result.get('deliverables') or {}) < 10:
