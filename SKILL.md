@@ -18,7 +18,7 @@ description: Trim redundant defensive wording from a paper discussion while keep
 | 路径 | 必需 | 含义 |
 |---|---|---|
 | `/input/case.json` | 是 | 案例主文件：原稿、编辑要求、`case_id`、可选 `output_contract`（字段名不同也能定位，见第 8 节） |
-| `/input/materials/` | 是 | 研究记录、设计说明等文本材料；缺失时降级为 `partial`（`no_material_files`），仍出全部产物 |
+| `/input/materials/` | 预期 | 研究记录、设计说明等文本材料；题面默认提供，缺失或为空时降级为 `partial`（`no_material_files`），仍出全部产物 |
 | `/app/work/` | 是 | 工作目录：写 `index.json`、`candidates.json`、`revised.md` 供检查（不是交付物） |
 | `/app/output/` | 是 | 产物目录：十件产物全部写在这里，`result.json` 必须存在 |
 | `/skills/weekly-skill/` | 是 | 本 Skill 安装位置；脚本在 `scripts/` 下 |
@@ -31,7 +31,7 @@ description: Trim redundant defensive wording from a paper discussion while keep
 | `SUBMISSION.md` | 提交说明，三段小标题：好任务 / 好作品 / 好效果 |
 | `GITHUB_URL.txt` | 第一行作品公开仓库地址，第二行包内相对路径 `SKILL.md` |
 | `scripts/` | 六个标准库脚本（第 3 节） |
-| `example/` | 公开练习案例（`public-task/C01–C03`）与其真跑产物（`outputs/C01–C03`），不是固定案例答案 |
+| `example/` | 自造练习样例（`public-task/P01–P03`，作者自编，非任何评测案例）与其真跑产物（`outputs/P01–P03`）；与评测固定案例无关，不含其输入或答案 |
 
 包内只放文本文件（`.md/.py/.json/.txt`），不放 pdf/docx/pptx/png，不写账号、密码或令牌。
 
@@ -89,7 +89,7 @@ python3 /skills/weekly-skill/scripts/verify_outputs.py --case /input/case.json -
 | `reported_gap` | 未测量 X / 未记录 X / 未采集 X / 缺乏 X 数据 / 未能对 X 做讨论 | 保留对象 X（`must_keep`），裁剪道歉从句 |
 | `data_claim` | 句含独立数值（`18.4%`、`n = 24`、`p = 0.003`、`16 h`、`200 μmol·m⁻²·s⁻¹`） | 整句原样保留，数值一个不少 |
 
-数值判定：`CO2`、`H2O`、`PSII`、`S01`、`C01` 这类公式/编号里的数字**不算**数值；
+数值判定：`CO2`、`H2O`、`PSII`、`P01` 这类公式/编号里的数字**不算**数值；
 `18.4%`、`0.82`、`200`、`120` 算。含数值的句子**不因冗余标签被删**；同时命中边界与冗余时按边界处理。
 
 ### 5.2 视为冗余的句子（`kind=redundant`，整句删除）
@@ -128,7 +128,7 @@ python3 /skills/weekly-skill/scripts/verify_outputs.py --case /input/case.json -
 | `negative_kept` | 所有阴性结果句仍在修订稿 |
 | `redundancy_delta` | `[修订后冗余句数, 修订前冗余句数]`，修订后不得大于修订前 |
 
-长度护栏 `0.50–1.15` 倍越界记一条 `audit.issues`（正常改写恒定 ≤1.0，不会触发上限）。
+长度护栏单一阈值：目标区间 `0.55–1.15` 倍。修订稿低于 `0.55` 倍时先按 5.3 第 4 步恢复被删句；恢复后仍 `<0.55` 倍或 `>1.15` 倍，记一条 `audit.issues`（正常改写恒定 ≤1.0，不会触发上限）。
 任何一条不过 → `status=partial`，`audit.issues` 与 `uncertainties` 逐条写出，产物照常全写。
 
 ### 5.5 材料依据对齐
@@ -165,12 +165,12 @@ python3 /skills/weekly-skill/scripts/verify_outputs.py --case /input/case.json -
 | `result.paragraphs` | int | 段 | 修订稿段数 |
 | `result.change_count` | int | 条 | 等于 `len(changes)` |
 | `evidence[].id` | string | `E01`… | 证据编号 |
-| `evidence[].change_id` | string | `C01`… | 对应改动 |
+| `evidence[].change_id` | string | `ch01`… | 对应改动 |
 | `evidence[].claim` | string | ≤200 字 | 被改动的原句（`before` 前 200 字） |
 | `evidence[].material` | string | 文件名 | 依据所在材料 |
 | `evidence[].line` | int | 1 起 | 材料行号 |
 | `evidence[].quote` | string | ≤200 字 | 材料该行原文 |
-| `changes[].id` | string | `C01`… | 改动编号，顺序编号 |
+| `changes[].id` | string | `ch01`… | 改动编号，顺序编号 |
 | `changes[].op` | string | `delete` \| `rewrite` \| `insert` | 动作 |
 | `changes[].before` / `.after` | string | ≤400 字 | 改动前后文本；删除时 `after=""` |
 | `changes[].before_ids` | string[] | `P1-S2`… | 命中的原稿句编号（段-句） |
@@ -233,6 +233,7 @@ python3 /skills/weekly-skill/scripts/verify_outputs.py --case /input/case.json -
 | `/input/case.json` 缺失 | 写齐十件产物：`status=partial`、`issue_code=case_json_missing`、`result.text=""`，退出 3 | 保留产物；在响应里说明缺失路径，不编造案例内容 |
 | case.json 不是合法 JSON | 同上，`issue_code=case_json_invalid`，退出 3 | 同上 |
 | 草稿定位不到 | 同上，`issue_code=draft_not_found`，退出 3 | 同上 |
+| 草稿未命中键名白名单（按最长字符串兜底选取） | 继续跑；`uncertainties` 记 `draft_source=fallback` 一条并计入降级 → `status=partial`，退出 2；十件产物照写 | 在响应里提示「草稿为兜底选取，请人工核对」；不当作 `ok` 交付 |
 | `/input/materials/` 缺失或为空 | 继续跑，`basis.material=null` + `note`，`status=partial`，`uncertainties` 记 `no_material_files`，退出 2 | 照交修订稿，明确「无材料可引」 |
 | 审计有发现（丢边界/丢数字/新数字/长度越界） | 全部产物照写，`status=partial`，退出 2 | 不删产物；在响应里逐条转述 `audit.issues` |
 | 长度护栏恢复过句子 | 产物的 `rewrite_notes.restored` 与 `uncertainties` 各记一条，退出 0/2 视审计 | 说明哪些句因护栏保留 |
@@ -247,7 +248,7 @@ python3 /skills/weekly-skill/scripts/verify_outputs.py --case /input/case.json -
 
 | 要找的东西 | 认定规则 |
 |---|---|
-| 草稿 | 键名命中 `draft / manuscript / original / fulltext / discussion / body / text / 原稿 / 原文 / 正文 / 稿件 / 成稿 / 全文` 的字符串里最长且 ≥20 字的那个；无命中取 ≥300 字的最长字符串；路径写入 `/app/work/index.json` |
+| 草稿 | 键名命中 `draft / manuscript / original / fulltext / discussion / body / text / 原稿 / 原文 / 正文 / 稿件 / 成稿 / 全文` 的字符串里最长且 ≥20 字的那个；无命中取 ≥300 字的最长字符串（兜底选取：`uncertainties` 记 `draft_source=fallback` 且 `status=partial`，见第 7 节）；路径写入 `/app/work/index.json` |
 | 编辑要求 | 键名命中 `requirement(s) / instruction(s) / policy / brief / guideline / 要求 / 编辑要求 / 规范 / 风格` 的字符串，收进 `inputs.requirements` |
 | case_id | 键名等于 `case_id / caseid / id / case / task_id / taskid` 的字符串，逐字取用 |
 | 输出字段声明 | `case.json` 的 `output_contract`（dict 取键名，list 取元素名），逐个映射进 `result.outputs` |
@@ -258,30 +259,34 @@ python3 /skills/weekly-skill/scripts/verify_outputs.py --case /input/case.json -
 ```bash
 mkdir -p /tmp/w /tmp/o
 python3 /skills/weekly-skill/scripts/run_case.py \
-  --case /skills/weekly-skill/example/public-task/C01/case.json --work /tmp/w --out /tmp/o
-# case_id=C01 status=ok
+  --case /skills/weekly-skill/example/public-task/P01/case.json --work /tmp/w --out /tmp/o
+# case_id=P01 status=ok
 # sentences=10 protected=7 redundant=2 neutral=1
 # changes=4 evidence=2 boundary=7
 # chars 439 -> 302, redundant 2 -> 0
 python3 /skills/weekly-skill/scripts/verify_outputs.py \
-  --case /skills/weekly-skill/example/public-task/C01/case.json --out /tmp/o
+  --case /skills/weekly-skill/example/public-task/P01/case.json --out /tmp/o
 # problems: 0
 ```
 
-`/tmp/o/result.json` 摘录（真实输出，未改字段名）：
+`/tmp/o/result.json` 摘录（真实输出，字段名未改；为节省篇幅只列两条改动、其余字段省略）：
 
 ```json
 {
-  "case_id": "C01", "status": "ok",
+  "case_id": "P01", "status": "ok",
   "result": {"text": "本研究比较了两种施氮水平下水稻根系生物量的差异。…",
              "language": "zh", "char_count": 302, "paragraphs": 4, "change_count": 4},
-  "changes": [{"id": "C01", "op": "delete", "before": "这些结果可能在一定程度上提示…",
+  "changes": [{"id": "ch01", "op": "delete", "before": "这些结果可能在一定程度上提示…",
                "after": "", "before_ids": ["P1-S3"], "kinds": ["redundant"],
                "reasons": ["redundant:empty_hedge"], "removed_chars": 49,
                "basis": {"material": null, "line": null, "quote": null, "shared_grams": 0,
                          "note": "no material claim in this span; wording only"}},
-              {"id": "C02", "op": "rewrite", "before": "需要指出的是，本研究未测量土壤含水量…",
-               "after": "本研究未测量土壤含水量，也未记录田间温度。", "before_ids": ["P2-S1"]}],
+              {"id": "ch02", "op": "rewrite", "before": "需要指出的是，本研究未测量土壤含水量…",
+               "after": "本研究未测量土壤含水量，也未记录田间温度。", "before_ids": ["P2-S1"],
+               "kinds": ["protected"], "reasons": ["reported_gap:keep_object"], "removed_chars": 24,
+               "basis": {"material": "research_notes.md", "line": 7,
+                         "quote": "- 未测量土壤含水量；未记录田间温度；未测量土壤氮素淋失；未测量土壤微生物量。",
+                         "shared_grams": 5}}],
   "audit": {"ok": true, "issues": [], "checks": {"boundary_kept": [4, 4], "facts_kept": [3, 3],
             "numbers_preserved": [9, 9], "numbers_sourced": [9, 9],
             "negative_kept": [1, 1], "redundancy_delta": [0, 2]}},
@@ -294,6 +299,6 @@ python3 /skills/weekly-skill/scripts/verify_outputs.py \
 ## 10. 复现记录
 
 - 依赖：Python 3.8+ 标准库（`argparse hashlib json os re difflib sys`），无第三方包、无网络、无子进程。
-- 确定性：无 `random`/`time`/`datetime`，遍历按固定顺序，JSON 固定缩进；同输入两次运行十件产物 sha256 一致（`example/outputs/C01–C03` 为真跑留档）。
+- 确定性：无 `random`/`time`/`datetime`，遍历按固定顺序，JSON 固定缩进；同输入两次运行十件产物 sha256 一致（`example/outputs/P01–P03` 为真跑留档）。
 - 校验：`verify_outputs.py` 不 import 内核，独立重算审计六项、改动前后位置、证据行与原文、产物/输入 sha256、小结数字，不符即 `PROBLEM …` 退出 1。
 - 取舍：保留边界优先于删退让；无法证明安全的裁剪一律保持原句。
