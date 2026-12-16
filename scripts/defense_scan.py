@@ -93,6 +93,19 @@ DEFENSIVE_FRAME = re.compile(
 def defensive_frame(sentence):
     return bool(DEFENSIVE_FRAME.search(sentence or ''))
 
+
+# A weak hedge inside a scope or limitation statement states what the finding
+# covers, not a defensive aside: "该结果可能仅适用于轻度缺氮土壤",
+# "上述结论可能受到取样密度不足的限制". Such sentences are substantive limits
+# and are kept verbatim even though they carry a frame word (适用/结论).
+WEAK_HEDGE_GUARD = re.compile(
+    r'适用于|受[^。；]{0,16}(限制|制约|影响)|存在(争议|分歧|不确定性)|'
+    r'仍有(争议|分歧|不确定性)|取决于|因[^。；]{0,12}而异')
+
+
+def weak_hedge_guard(sentence):
+    return bool(WEAK_HEDGE_GUARD.search(sentence or ''))
+
 VERBATIM_KINDS = {'negative_result', 'necessary_limit', 'reported_limit',
                   'author_followup'}
 
@@ -155,7 +168,11 @@ def classify(sentence):
             reason = 'data_claim:keep_negative_result'
     elif redundant:
         strong = [t for t in redundant if t != 'weak_hedge']
-        if not strong and not defensive_frame(sentence):
+        if not strong and weak_hedge_guard(sentence):
+            # Scope/limitation statement: the hedge qualifies a real claim.
+            kind, action = 'neutral', 'keep'
+            reason = 'hedge_guarded:scope_or_limit'
+        elif not strong and not defensive_frame(sentence):
             # Weak hedge inside an ordinary claim: keep the claim verbatim.
             kind, action = 'neutral', 'keep'
             reason = 'hedge_guarded:substantive_claim'
