@@ -133,6 +133,7 @@ def load_case(case_path=None):
     path = find_case_json(case_path)
     if not path:
         return {'case_id': None, 'draft': '', 'draft_path': None,
+                'draft_source': None,
                 'requirements': [], 'materials': [], 'case_json': None,
                 'output_contract': {}, 'raw': None,
                 'issues': ['no case.json found at /input/case.json or cwd']}
@@ -140,6 +141,7 @@ def load_case(case_path=None):
         raw = json.loads(read_text(path))
     except (ValueError, OSError) as exc:
         return {'case_id': None, 'draft': '', 'draft_path': None,
+                'draft_source': None,
                 'requirements': [], 'materials': [], 'case_json': path,
                 'output_contract': {}, 'raw': None,
                 'issues': ['case.json is not valid JSON: %s' % exc]}
@@ -155,11 +157,13 @@ def load_case(case_path=None):
             continue
         scored.append((_score_key(jpath, DRAFT_KEY_WORDS), len(val), jpath, val))
     draft_path, draft = None, ''
+    draft_source = 'key'
     strong = [s for s in scored if s[0] >= 4]
     if strong:
         strong.sort(key=lambda s: (-s[0], -s[1], s[2]))
         _, _, draft_path, draft = strong[0]
     else:
+        draft_source = 'fallback'
         long_enough = [s for s in scored if s[1] >= 300]
         pool = long_enough or scored
         if pool:
@@ -209,6 +213,7 @@ def load_case(case_path=None):
         issues.append('no material files found under /input/materials')
 
     return {'case_id': case_id, 'draft': draft, 'draft_path': draft_path,
+            'draft_source': draft_source,
             'requirements': reqs, 'materials': materials, 'case_json': path,
             'output_contract': contract, 'raw': raw, 'issues': issues}
 
