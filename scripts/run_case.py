@@ -11,9 +11,11 @@ against the materials, and writes all ten contract products in one pass:
     result.json  revision.md  changes.md  evidence.json  audit.json
     boundary.json  protected.md  candidates.json  run-log.json  summary.md
 
-Exit codes: 0 status=ok, 2 status=partial (audit findings or degraded input),
-3 unusable case (missing / invalid case.json or no draft; a contract-shaped
-partial bundle is still written so the output directory is never empty).
+Exit codes: 0 whenever all ten products were written (status=ok, or
+status=partial for audit findings / degraded input - read status, audit and
+uncertainties for the detail); 3 only for an unusable case (missing / invalid
+case.json or no draft; a contract-shaped partial bundle is still written so
+the output directory is never empty).
 """
 import argparse
 import hashlib
@@ -77,8 +79,9 @@ def write_text(path, text):
 
 
 # ------------------------------------------------------------------ shared
-def boundary_table(rows):
+def boundary_table(rows, deleted_ids=None):
     """Human-readable boundary list (protected.md)."""
+    deleted_ids = set(deleted_ids or [])
     lines = ['# Boundary list (must survive the revision)', '']
     verbatim = [r for r in rows if r['verbatim']]
     gaps = [r for r in rows if r['kind'] == 'protected' and r.get('must_keep')]
@@ -100,6 +103,16 @@ def boundary_table(rows):
     for row in numeric:
         lines.append('- `%s` [%s] %s' % (row['id'], row['reason'], row['text']))
     lines.append('')
+    deleted = [r for r in rows if r['id'] in deleted_ids]
+    lines.append('## Deleted sentences, listed for manual review (%d)' % len(deleted))
+    lines.append('')
+    if not deleted:
+        lines.append('（无）')
+        lines.append('')
+    for row in deleted:
+        lines.append('- `%s` [%s] %s' % (row['id'], row['reason'], row['text']))
+    if deleted:
+        lines.append('')
     return '\n'.join(lines)
 
 
@@ -388,7 +401,8 @@ def run_case(case_path, work, out):
     write_text(os.path.join(out, 'evidence.json'), dumps(evidence))
     write_text(os.path.join(out, 'audit.json'), dumps(audit_res))
     write_text(os.path.join(out, 'boundary.json'), dumps(boundary))
-    write_text(os.path.join(out, 'protected.md'), boundary_table(rows))
+    write_text(os.path.join(out, 'protected.md'),
+               boundary_table(rows, notes.get('deleted') or []))
     write_text(os.path.join(out, 'candidates.json'),
                dumps({'case_id': case['case_id'], 'counts': counts, 'rows': rows}))
     write_text(os.path.join(out, 'summary.md'), summary_markdown(result))
@@ -443,7 +457,7 @@ def run_case(case_path, work, out):
     print('wrote %s' % os.path.join(out, 'result.json'))
     for issue in uncertainties:
         print('NOTE %s' % issue)
-    return (0 if status == 'ok' else 2), None
+    return 0, None
 
 
 def main(argv=None):
