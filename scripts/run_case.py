@@ -317,6 +317,8 @@ def run_case(case_path, work, out):
         uncertainties.append('length_guard: 为保持修订稿不低于原稿 0.55 倍，恢复 %d 条冗余句 (%s)'
                              % (len(notes['restored']), ','.join(notes['restored'])))
     degraded = []
+    if case.get('draft_source') == 'fallback':
+        degraded.append('draft_source=fallback: 草稿未命中键名白名单，按最长字符串兜底选取，可能抓错对象，请人工核对')
     if not case['materials']:
         degraded.append('no_material_files: 未找到材料文件，改动依据只能标为措辞调整')
     if not changes:
